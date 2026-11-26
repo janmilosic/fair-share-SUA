@@ -1,0 +1,15 @@
+services:
+  list-db:
+    image: mongo:9.0
+    volumes:
+      - list-db-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 10
+
+  # Simeon in Liljana sem na podoben način dodajta baze in storitve,
+  # z uradno sliko baze, ki jo izbereta (pri PostgreSQL različico alpine).
+
+volumes:
+  list-db-data:
