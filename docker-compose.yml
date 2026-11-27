@@ -1,6 +1,8 @@
 services:
   list-db:
     image: mongo:9.0
+    ports:
+      - "127.0.0.1:27017:27017"
     volumes:
       - list-db-data:/data/db
     healthcheck:
