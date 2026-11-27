@@ -1,0 +1,6 @@
+node_modules
+dist
+test
+*.tsbuildinfo
+openapi.json
+README.md

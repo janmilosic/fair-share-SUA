@@ -10,6 +10,17 @@ services:
       interval: 5s
       retries: 10
 
+  list-service:
+    build: ./list-service
+    ports:
+      - "8005:8005"
+    environment:
+      PORT: 8005
+      MONGODB_URI: mongodb://list-db:27017/lists
+    depends_on:
+      list-db:
+        condition: service_healthy
+
   # Simeon in Liljana sem na podoben način dodajta baze in storitve,
   # z uradno sliko baze, ki jo izbereta (pri PostgreSQL različico alpine).
 
