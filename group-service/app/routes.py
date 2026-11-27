@@ -49,3 +49,34 @@ def _group_out(db: Session, group_id: int) -> GroupOut:
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Skupina {group_id} ne obstaja")
     return _out(*row)
+
+
+# ---------------- POST ----------------
+
+@router.post("", response_model=GroupOut, status_code=status.HTTP_201_CREATED,
+             responses={404: {"model": ErrorResponse, "description": "Uporabnik ne obstaja"}, **_503},
+             summary="Nova skupina (preveri uporabnika pri User Service)")
+def create_group(data: GroupCreate, db: Session = Depends(get_db)):
+    clients.ensure_user_exists(data.owner_id)
+    group = Group(name=data.name.strip(), type=data.type.strip().lower(),
+                  invite_code=_new_invite_code(db), owner_id=data.owner_id)
+    group.members.append(Member(user_id=data.owner_id, role="owner"))
+    db.add(group)
+    db.commit()
+    return _out(group, 1)
+
+
+@router.post("/join", response_model=GroupOut,
+             responses={404: {"model": ErrorResponse, "description": "Napačna koda ali uporabnik ne obstaja"},
+                        409: {"model": ErrorResponse, "description": "Uporabnik je že član"}, **_503},
+             summary="Pridružitev skupini s kodo povabila")
+def join_group(data: JoinRequest, db: Session = Depends(get_db)):
+    group = db.scalar(select(Group).where(Group.invite_code == data.invite_code.strip().upper()))
+    if group is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Napačna koda povabila")
+    if db.get(Member, (group.id, data.user_id)) is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Uporabnik je že član skupine")
+    clients.ensure_user_exists(data.user_id)
+    db.add(Member(group_id=group.id, user_id=data.user_id, role="member"))
+    db.commit()
+    return _group_out(db, group.id)
