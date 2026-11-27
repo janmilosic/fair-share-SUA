@@ -37,6 +37,12 @@ public class ExpenseController {
         return expenseService.findByGroup(groupId);
     }
 
+    @GetMapping("/groups")
+    @Operation(summary = "ID-ji skupin, v katerih ima uporabnik stroške (kliče ga Balance Service)")
+    public List<String> getGroupsOfUser(@RequestParam String userId) {
+        return expenseService.findGroupIdsByUser(userId);
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "En strošek")
     public Expense getById(@PathVariable Long id) {

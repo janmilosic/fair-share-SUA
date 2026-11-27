@@ -11,15 +11,18 @@ Avtorica: Liljana Trpkoska
 
 | Metoda | Pot | Opis |
 |---|---|---|
-| GET | `/balances/{groupId}` | neto stanje vsakega člana (+ mu dolgujejo, − dolguje) |
-| GET | `/balances/{groupId}/simplified` | poenostavljeni dolgovi: kdo komu plača |
-| GET | `/settlements?groupId=` | poravnave skupine |
-| POST | `/settlements` | zabeleži poravnavo (vračilo denarja) |
-| POST | `/settlements/settle-all/{groupId}` | poravna vse dolgove po poenostavljenem načrtu |
-| PUT | `/settlements/{id}` | urejanje poravnave |
-| PUT | `/settlements/{id}/confirm` | prejemnik potrdi prejem denarja |
+| GET | `/balances/{groupId}` | kdo komu koliko dolguje (stanje članov + nakazila) |
+| GET | `/balances/users/{userId}` | skupno stanje uporabnika (kliče ga User Service) |
+| GET | `/settlements?groupId=` | zgodovina poravnav |
+| POST | `/settlements` | zabeleži vračilo dolga |
+| POST | `/reminders` | opomnik dolžniku (samo če res dolguje) |
+| PUT | `/settlements/{id}` | popravek zneska |
+| PUT | `/settlements/{id}/confirm` | prejemnik potrdi vračilo |
 | DELETE | `/settlements/{id}` | izbris poravnave |
-| DELETE | `/settlements?groupId=` | izbris vseh poravnav skupine |
+| DELETE | `/reminders/{id}` | izbris opomnika |
+
+Dodatni klici: `GET /balances/{groupId}/simplified`, `POST /settlements/settle-all/{groupId}`,
+`DELETE /settlements?groupId=`, `GET /reminders?userId=`.
 
 ## Primer: poravnava (`POST /settlements`)
 
@@ -41,4 +44,5 @@ Primer: A dolguje B 10 €, B dolguje C 10 € → A plača C 10 € (1 nakazilo
 
 ## Povezava z drugimi storitvami
 
-- **Kliče Expense Service:** `GET /expenses?groupId=` – prebere stroške skupine.
+- **Kliče Expense Service:** `GET /expenses?groupId=` (stroški skupine) in `GET /expenses/groups?userId=` (skupine uporabnika).
+- **Kliče ga User Service:** `GET /balances/users/{userId}` – pred izbrisom računa preveri `hasDebts`.

@@ -42,6 +42,11 @@ public class ExpenseService {
     }
 
     @Transactional(readOnly = true)
+    public List<String> findGroupIdsByUser(String userId) {
+        return expenseRepository.findGroupIdsByUser(userId);
+    }
+
+    @Transactional(readOnly = true)
     public Expense findById(Long id) {
         return expenseRepository.findById(id)
                 .orElseThrow(() -> ApiException.notFound("Strošek " + id + " ne obstaja"));

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import si.feri.fairshare.balance.dto.BalanceDtos.BalanceResponse;
 import si.feri.fairshare.balance.dto.BalanceDtos.Transfer;
+import si.feri.fairshare.balance.dto.BalanceDtos.UserBalanceResponse;
 import si.feri.fairshare.balance.service.BalanceService;
 
 import java.util.List;
@@ -24,9 +25,15 @@ public class BalanceController {
     }
 
     @GetMapping("/{groupId}")
-    @Operation(summary = "Neto stanje vsakega člana (+ mu dolgujejo, - dolguje)")
+    @Operation(summary = "Kdo komu koliko dolguje: neto stanje članov (+ mu dolgujejo, - dolguje) in nakazila")
     public BalanceResponse getBalances(@PathVariable String groupId) {
         return balanceService.getBalances(groupId);
+    }
+
+    @GetMapping("/users/{userId}")
+    @Operation(summary = "Skupno stanje uporabnika v vseh skupinah (kliče ga User Service pred izbrisom računa)")
+    public UserBalanceResponse getUserBalance(@PathVariable String userId) {
+        return balanceService.getUserBalance(userId);
     }
 
     @GetMapping("/{groupId}/simplified")

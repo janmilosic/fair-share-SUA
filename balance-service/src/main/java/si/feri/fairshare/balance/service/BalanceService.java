@@ -5,9 +5,11 @@ import org.springframework.transaction.annotation.Transactional;
 import si.feri.fairshare.balance.client.ExpenseClient;
 import si.feri.fairshare.balance.dto.BalanceDtos.BalanceResponse;
 import si.feri.fairshare.balance.dto.BalanceDtos.ExpenseDto;
+import si.feri.fairshare.balance.dto.BalanceDtos.GroupBalance;
 import si.feri.fairshare.balance.dto.BalanceDtos.MemberBalance;
 import si.feri.fairshare.balance.dto.BalanceDtos.ShareDto;
 import si.feri.fairshare.balance.dto.BalanceDtos.Transfer;
+import si.feri.fairshare.balance.dto.BalanceDtos.UserBalanceResponse;
 import si.feri.fairshare.balance.model.Settlement;
 import si.feri.fairshare.balance.repository.SettlementRepository;
 
@@ -16,7 +18,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /** Izračun dolgov iz stroškov (Expense Service) in poravnav (lastna baza). */
 @Service
@@ -30,13 +34,37 @@ public class BalanceService {
         this.settlementRepository = settlementRepository;
     }
 
-    /** Neto stanje vsakega člana skupine. */
+    /** Kdo komu koliko dolguje: neto stanje vsakega člana + predlagana nakazila. */
     @Transactional(readOnly = true)
     public BalanceResponse getBalances(String groupId) {
-        List<MemberBalance> list = calculate(groupId).entrySet().stream()
+        Map<String, BigDecimal> balances = calculate(groupId);
+        List<MemberBalance> list = balances.entrySet().stream()
                 .map(e -> new MemberBalance(e.getKey(), e.getValue()))
                 .toList();
-        return new BalanceResponse(groupId, list);
+        return new BalanceResponse(groupId, list, simplify(balances));
+    }
+
+    /**
+     * Skupno stanje uporabnika v vseh skupinah.
+     * Skupine dobimo iz Expense Service (kjer ima stroške) in iz lastnih poravnav.
+     */
+    @Transactional(readOnly = true)
+    public UserBalanceResponse getUserBalance(String userId) {
+        Set<String> groupIds = new TreeSet<>(expenseClient.getGroupIdsOfUser(userId));
+        groupIds.addAll(settlementRepository.findGroupIdsByUser(userId));
+
+        List<GroupBalance> groups = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        boolean hasDebts = false;
+        for (String groupId : groupIds) {
+            BigDecimal balance = calculate(groupId).getOrDefault(userId, BigDecimal.ZERO);
+            groups.add(new GroupBalance(groupId, balance));
+            total = total.add(balance);
+            if (balance.signum() < 0) {
+                hasDebts = true;
+            }
+        }
+        return new UserBalanceResponse(userId, total, hasDebts, groups);
     }
 
     /** Najmanjši (približno) seznam nakazil, s katerimi se vsi dolgovi poravnajo. */

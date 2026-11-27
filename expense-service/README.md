@@ -16,7 +16,8 @@ Avtorica: Liljana Trpkoska
 | POST | `/expenses` | nov strošek (kliče ga List Service) |
 | PUT | `/expenses/{id}` | urejanje stroška |
 | DELETE | `/expenses/{id}` | izbris stroška |
-| GET | `/categories?groupId=` | kategorije skupine |
+| GET | `/categories?groupId=` | kategorije skupine (dodatno) |
+| GET | `/expenses/groups?userId=` | skupine, v katerih ima uporabnik stroške (dodatno, kliče ga Balance) |
 | POST | `/categories` | nova kategorija |
 | PUT | `/categories/{id}` | preimenovanje kategorije |
 | DELETE | `/categories/{id}` | izbris kategorije (stroški ostanejo brez kategorije) |

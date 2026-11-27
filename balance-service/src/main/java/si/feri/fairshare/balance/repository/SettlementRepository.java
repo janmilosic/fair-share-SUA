@@ -12,6 +12,10 @@ public interface SettlementRepository extends JpaRepository<Settlement, Long> {
 
     List<Settlement> findByGroupIdOrderByCreatedAtDesc(String groupId);
 
+    /** Skupine, v katerih je uporabnik plačal ali prejel kakšno poravnavo. */
+    @Query("select distinct s.groupId from Settlement s where s.fromUser = :userId or s.toUser = :userId")
+    List<String> findGroupIdsByUser(@Param("userId") String userId);
+
     /** Izbriše vse poravnave skupine z eno DELETE poizvedbo. */
     @Modifying
     @Query("delete from Settlement s where s.groupId = :groupId")

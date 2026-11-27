@@ -38,4 +38,18 @@ public class ExpenseClient {
                     "Expense Service ni dosegljiv: " + ex.getMessage());
         }
     }
+
+    /** GET /expenses/groups?userId= : skupine, v katerih ima uporabnik stroške. */
+    public List<String> getGroupIdsOfUser(String userId) {
+        try {
+            String[] groupIds = restClient.get()
+                    .uri("/expenses/groups?userId={userId}", userId)
+                    .retrieve()
+                    .body(String[].class);
+            return groupIds == null ? List.of() : Arrays.asList(groupIds);
+        } catch (RestClientException ex) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Expense Service ni dosegljiv: " + ex.getMessage());
+        }
+    }
 }

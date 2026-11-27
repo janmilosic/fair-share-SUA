@@ -13,7 +13,16 @@ public final class BalanceDtos {
     public record MemberBalance(String userId, BigDecimal balance) {
     }
 
-    public record BalanceResponse(String groupId, List<MemberBalance> balances) {
+    /** Stanje skupine: neto stanje članov + kdo komu koliko plača. */
+    public record BalanceResponse(String groupId, List<MemberBalance> balances, List<Transfer> transfers) {
+    }
+
+    /** Stanje uporabnika v eni skupini. */
+    public record GroupBalance(String groupId, BigDecimal balance) {
+    }
+
+    /** Skupno stanje uporabnika čez vse skupine (kliče ga User Service pred izbrisom računa). */
+    public record UserBalanceResponse(String userId, BigDecimal total, boolean hasDebts, List<GroupBalance> groups) {
     }
 
     /** Eno nakazilo v poenostavljenem načrtu: fromUser plača toUser znesek amount. */
