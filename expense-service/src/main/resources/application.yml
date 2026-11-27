@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: expense-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:expenses}
+    username: ${DB_USER:fairshare}
+    password: ${DB_PASSWORD:fairshare_dev}
+    hikari:
+      # majhen bazen povezav -> manj porabe virov
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: update        # tabele se ustvarijo samodejno
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 20
+
+# OpenAPI: /openapi (JSON), /openapi.yaml (YAML), /swagger-ui.html (testna stran)
+springdoc:
+  api-docs:
+    path: /openapi
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Povezava na Group Service (Simeon)
+services:
+  group:
+    url: ${GROUP_SERVICE_URL:http://group-service:8080}
+    # false = ne kliči Group Service (dokler še ni narejen); takrat moraš podati "participants"
+    enabled: ${GROUP_SERVICE_ENABLED:false}
