@@ -1,8 +1,24 @@
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { writeFileSync } from 'fs';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const config = new DocumentBuilder()
+    .setTitle('FairShare List Service')
+    .setDescription('Nakupovalni seznami in seznami opravil')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api', app, document);
+
+  if (process.env.NODE_ENV !== 'production') {
+    writeFileSync('./openapi.json', JSON.stringify(document, null, 2));
+  }
+
   await app.listen(process.env.PORT ?? 8005);
 }
-void bootstrap();
+bootstrap();
