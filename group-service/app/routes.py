@@ -80,3 +80,28 @@ def join_group(data: JoinRequest, db: Session = Depends(get_db)):
     db.add(Member(group_id=group.id, user_id=data.user_id, role="member"))
     db.commit()
     return _group_out(db, group.id)
+
+
+# ---------------- GET ----------------
+
+@router.get("", response_model=list[GroupOut], summary="Skupine uporabnika")
+def list_groups(
+    user_id: int | None = Query(default=None, alias="userId", description="Brez parametra vrne vse skupine"),
+    db: Session = Depends(get_db),
+):
+    query = select(Group, _member_count).order_by(Group.id)
+    if user_id is not None:
+        query = query.join(Member).where(Member.user_id == user_id)
+    return [_out(group, count) for group, count in db.execute(query)]
+
+
+@router.get("/{group_id}", response_model=GroupOut, responses=_404, summary="Podatki o skupini")
+def get_group(group_id: int, db: Session = Depends(get_db)):
+    return _group_out(db, group_id)
+
+
+@router.get("/{group_id}/members", response_model=list[MemberOut], responses=_404,
+            summary="Člani skupine (kličejo ga Expense, Balance in List Service)")
+def get_members(group_id: int, db: Session = Depends(get_db)):
+    group = _get_group_or_404(db, group_id)
+    return group.members
