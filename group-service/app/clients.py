@@ -23,3 +23,16 @@ def ensure_user_exists(user_id: int) -> None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Uporabnik {user_id} ne obstaja")
     if r.is_error:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"User Service je vrnil napako {r.status_code}")
+
+
+def delete_group_lists(group_id: int) -> None:
+    """DELETE /groups/{groupId}/lists na List Service - izbriše vse sezname skupine."""
+    if not config.LIST_SERVICE_ENABLED:
+        return
+    try:
+        r = http.delete(f"{config.LIST_SERVICE_URL}/groups/{group_id}/lists")
+    except httpx.HTTPError as err:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"List Service ni dosegljiv: {err}")
+    # 404 = skupina nima seznamov, kar je v redu
+    if r.is_error and r.status_code != status.HTTP_404_NOT_FOUND:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"List Service je vrnil napako {r.status_code}")

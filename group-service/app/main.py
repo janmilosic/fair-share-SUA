@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="FairShare Group Service",
-    description="Skupine, člani in kode povabil. Avtor: Simeon Jovanovski",
+    description="Skupine, člani in kode povabil.",
     version="1.0.0",
     lifespan=lifespan,
 )

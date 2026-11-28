@@ -105,3 +105,62 @@ def get_group(group_id: int, db: Session = Depends(get_db)):
 def get_members(group_id: int, db: Session = Depends(get_db)):
     group = _get_group_or_404(db, group_id)
     return group.members
+
+
+# ---------------- PUT ----------------
+
+@router.put("/{group_id}", response_model=GroupOut, responses=_404, summary="Urejanje imena in tipa skupine")
+def update_group(group_id: int, data: GroupUpdate, db: Session = Depends(get_db)):
+    group = _get_group_or_404(db, group_id)
+    if data.name is not None:
+        group.name = data.name.strip()
+    if data.type is not None:
+        group.type = data.type.strip().lower()
+    db.commit()
+    return _group_out(db, group_id)
+
+
+@router.put("/{group_id}/invite-code", response_model=GroupOut, responses=_404,
+            summary="Nova koda povabila (stara ne velja več)")
+def regenerate_invite_code(group_id: int, db: Session = Depends(get_db)):
+    group = _get_group_or_404(db, group_id)
+    group.invite_code = _new_invite_code(db)
+    db.commit()
+    return _group_out(db, group_id)
+
+
+# ---------------- DELETE ----------------
+
+@router.delete("/{group_id}", status_code=status.HTTP_204_NO_CONTENT, responses={**_404, **_503},
+               summary="Izbris skupine (izbriše tudi sezname pri List Service)")
+def delete_group(group_id: int, db: Session = Depends(get_db)):
+    group = _get_group_or_404(db, group_id)
+    clients.delete_group_lists(group_id)  # najprej List Service; če ne uspe, skupina ostane
+    db.delete(group)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete("/{group_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT,
+               responses={404: {"model": ErrorResponse, "description": "Skupina ali član ne obstaja"}, **_503},
+               summary="Izstop ali odstranitev člana")
+def remove_member(group_id: int, user_id: int, db: Session = Depends(get_db)):
+    group = _get_group_or_404(db, group_id)
+    member = db.get(Member, (group_id, user_id))
+    if member is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Uporabnik {user_id} ni član skupine {group_id}")
+
+    remaining = [m for m in group.members if m.user_id != user_id]
+    if not remaining:
+        # zadnji član odide -> skupina se izbriše skupaj s seznami
+        clients.delete_group_lists(group_id)
+        db.delete(group)
+    else:
+        group.members.remove(member)
+        if group.owner_id == user_id:
+            # lastnik odide -> lastništvo dobi najdlje prisoten član
+            new_owner = remaining[0]
+            new_owner.role = "owner"
+            group.owner_id = new_owner.user_id
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
