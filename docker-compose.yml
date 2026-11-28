@@ -8,10 +8,7 @@ services:
       interval: 5s
       retries: 10
 
-  # Simeon in Liljana sem na podoben način dodajta baze in storitve,
-  # z uradno sliko baze, ki jo izbereta (pri PostgreSQL različico alpine).
-
-  # ---------- User Service (Simeon) ----------
+  # ---------- User Service  ----------
   user-db:
     image: postgres:17-alpine
     environment:
@@ -43,7 +40,7 @@ services:
       user-db:
         condition: service_healthy
 
-  # ---------- Group Service (Simeon) ----------
+  # ---------- Group Service  ----------
   group-db:
     image: postgres:17-alpine
     environment:

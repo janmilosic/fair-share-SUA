@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="FairShare User Service",
-    description="Registracija, prijava (JWT) in uporabniški profili. Avtor: Simeon Jovanovski",
+    description="Registracija, prijava (JWT) in uporabniški profili.",
     version="1.0.0",
     lifespan=lifespan,
 )
