@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
 
 export class CreateItemDto {
   @IsString()
@@ -11,9 +11,9 @@ export class CreateItemDto {
 }
 
 export class MarkBoughtDto {
-  @IsInt()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
-  amountCents!: number;
+  amount!: number;
 
   @IsString()
   @IsNotEmpty()

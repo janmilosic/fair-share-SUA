@@ -17,6 +17,8 @@ services:
     environment:
       PORT: 8005
       MONGODB_URI: mongodb://list-db:27017/lists
+      GROUP_SERVICE_URL: http://group-service:8080
+      EXPENSE_SERVICE_URL: http://expense-service:8080
     depends_on:
       list-db:
         condition: service_healthy

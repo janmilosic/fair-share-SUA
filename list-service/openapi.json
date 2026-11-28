@@ -346,7 +346,7 @@
       "MarkBoughtDto": {
         "type": "object",
         "properties": {
-          "amountCents": {
+          "amount": {
             "type": "number",
             "minimum": 1
           },
@@ -355,7 +355,7 @@
           }
         },
         "required": [
-          "amountCents",
+          "amount",
           "paidBy"
         ]
       }

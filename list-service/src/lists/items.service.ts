@@ -9,12 +9,14 @@ import { isValidObjectId, Model } from 'mongoose';
 import { CreateItemDto, MarkBoughtDto } from './items.dto';
 import { Item } from './item.schema';
 import { List } from './list.schema';
+import { ExternalService } from './external.service';
 
 @Injectable()
 export class ItemsService {
   constructor(
     @InjectModel(Item.name) private readonly itemModel: Model<Item>,
     @InjectModel(List.name) private readonly listModel: Model<List>,
+    private readonly external: ExternalService,
   ) {}
 
   private async getList(listId: string) {
@@ -37,7 +39,13 @@ export class ItemsService {
   }
 
   async create(listId: string, dto: CreateItemDto) {
-    await this.getList(listId);
+    const list = await this.getList(listId);
+    if (dto.assignedTo) {
+      const memberIds = await this.external.getGroupMemberIds(list.groupId);
+      if (!memberIds.includes(dto.assignedTo)) {
+        throw new BadRequestException('Oseba ni član skupine');
+      }
+    }
     return this.itemModel.create({ ...dto, listId });
   }
 
@@ -49,6 +57,12 @@ export class ItemsService {
     }
     if (item.bought) throw new ConflictException('Izdelek je že kupljen');
 
+    item.expenseId = await this.external.createExpense({
+      groupId: list.groupId,
+      description: item.title,
+      amount: dto.amount,
+      paidBy: dto.paidBy,
+    });
     item.bought = true;
     return item.save();
   }

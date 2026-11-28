@@ -6,6 +6,7 @@ import { ItemsService } from './items.service';
 import { List, ListSchema } from './list.schema';
 import { ListsController } from './lists.controller';
 import { ListsService } from './lists.service';
+import { ExternalService } from './external.service';
 
 @Module({
   imports: [
@@ -15,6 +16,6 @@ import { ListsService } from './lists.service';
     ]),
   ],
   controllers: [ListsController, ItemsController],
-  providers: [ListsService, ItemsService],
+  providers: [ListsService, ItemsService, ExternalService],
 })
 export class ListsModule {}
