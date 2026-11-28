@@ -3,6 +3,7 @@ package si.feri.fairshare.balance.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import si.feri.fairshare.balance.client.ExpenseClient;
+import si.feri.fairshare.balance.client.GroupClient;
 import si.feri.fairshare.balance.dto.BalanceDtos.BalanceResponse;
 import si.feri.fairshare.balance.dto.BalanceDtos.ExpenseDto;
 import si.feri.fairshare.balance.dto.BalanceDtos.GroupBalance;
@@ -27,10 +28,13 @@ import java.util.TreeSet;
 public class BalanceService {
 
     private final ExpenseClient expenseClient;
+    private final GroupClient groupClient;
     private final SettlementRepository settlementRepository;
 
-    public BalanceService(ExpenseClient expenseClient, SettlementRepository settlementRepository) {
+    public BalanceService(ExpenseClient expenseClient, GroupClient groupClient,
+                          SettlementRepository settlementRepository) {
         this.expenseClient = expenseClient;
+        this.groupClient = groupClient;
         this.settlementRepository = settlementRepository;
     }
 
@@ -38,6 +42,9 @@ public class BalanceService {
     @Transactional(readOnly = true)
     public BalanceResponse getBalances(String groupId) {
         Map<String, BigDecimal> balances = calculate(groupId);
+        // člani skupine iz Group Service: pokažemo tudi tiste, ki še nimajo stroškov (stanje 0)
+        groupClient.getMembers(groupId)
+                .ifPresent(members -> members.forEach(m -> balances.putIfAbsent(m, BigDecimal.ZERO)));
         List<MemberBalance> list = balances.entrySet().stream()
                 .map(e -> new MemberBalance(e.getKey(), e.getValue()))
                 .toList();

@@ -45,4 +45,5 @@ Primer: A dolguje B 10 €, B dolguje C 10 € → A plača C 10 € (1 nakazilo
 ## Povezava z drugimi storitvami
 
 - **Kliče Expense Service:** `GET /expenses?groupId=` (stroški skupine) in `GET /expenses/groups?userId=` (skupine uporabnika).
+- **Kliče Group Service:** `GET /groups/{id}/members` – pri `GET /balances/{groupId}` pokaže tudi člane brez stroškov.
 - **Kliče ga User Service:** `GET /balances/users/{userId}` – pred izbrisom računa preveri `hasDebts`.

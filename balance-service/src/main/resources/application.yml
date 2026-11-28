@@ -28,3 +28,7 @@ springdoc:
 services:
   expense:
     url: ${EXPENSE_SERVICE_URL:http://expense-service:8080}
+  # Povezava na Group Service (Simeon): člani skupine
+  group:
+    url: ${GROUP_SERVICE_URL:http://group-service:8080}
+    enabled: ${GROUP_SERVICE_ENABLED:false}

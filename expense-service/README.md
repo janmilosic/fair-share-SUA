@@ -41,5 +41,5 @@ Avtorica: Liljana Trpkoska
 ## Povezava z drugimi storitvami
 
 - **Kliče Group Service:** `GET /groups/{id}/members` – preveri, ali so plačnik in udeleženci člani skupine.
-  Vklopi se z `GROUP_SERVICE_ENABLED=true` (privzeto `false`, dokler Group Service ni narejen).
+  V docker-compose je vklopljeno (`GROUP_SERVICE_ENABLED=true`).
 - **Kličeta ga:** Balance Service (`GET /expenses?groupId=`) in List Service (`POST /expenses`).
