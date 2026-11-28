@@ -2,6 +2,7 @@
 .env
 
 # Node, NestJS
+*.tsbuildinfo
 node_modules/
 dist/
 

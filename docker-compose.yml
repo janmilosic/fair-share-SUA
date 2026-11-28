@@ -1,6 +1,9 @@
 services:
+  # List Service
   list-db:
     image: mongo:9.0
+    ports:
+      - "127.0.0.1:27017:27017"
     volumes:
       - list-db-data:/data/db
     healthcheck:
@@ -8,7 +11,20 @@ services:
       interval: 5s
       retries: 10
 
-  # ---------- User Service  ----------
+  list-service:
+    build: ./list-service
+    ports:
+      - "8005:8005"
+    environment:
+      PORT: 8005
+      MONGODB_URI: mongodb://list-db:27017/lists
+      GROUP_SERVICE_URL: http://group-service:8080
+      EXPENSE_SERVICE_URL: http://expense-service:8080
+    depends_on:
+      list-db:
+        condition: service_healthy
+
+  # User Service
   user-db:
     image: postgres:17-alpine
     environment:
@@ -34,13 +50,12 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       GROUP_SERVICE_URL: http://group-service:8080
       BALANCE_SERVICE_URL: http://balance-service:8080
-      # ko bo Balance Service narejen, nastavi na true (v .env: BALANCE_SERVICE_ENABLED=true)
-      BALANCE_SERVICE_ENABLED: ${BALANCE_SERVICE_ENABLED:-false}
+      BALANCE_SERVICE_ENABLED: ${BALANCE_SERVICE_ENABLED:-true}
     depends_on:
       user-db:
         condition: service_healthy
 
-  # ---------- Group Service  ----------
+  # Group Service
   group-db:
     image: postgres:17-alpine
     environment:
@@ -65,15 +80,14 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       USER_SERVICE_URL: http://user-service:8080
       LIST_SERVICE_URL: http://list-service:8005
-      # ko bo List Service imel DELETE /groups/{id}/lists, nastavi na true
-      LIST_SERVICE_ENABLED: ${LIST_SERVICE_ENABLED:-false}
+      LIST_SERVICE_ENABLED: ${LIST_SERVICE_ENABLED:-true}
     depends_on:
       group-db:
         condition: service_healthy
       user-service:
         condition: service_started
 
-  # ---------- Expense Service (Liljana) ----------
+  # Expense Service
   expense-db:
     image: postgres:17-alpine
     environment:
@@ -97,13 +111,12 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       GROUP_SERVICE_URL: http://group-service:8080
-      # Group Service je narejen -> privzeto vklopljeno (izklop v .env: GROUP_SERVICE_ENABLED=false)
       GROUP_SERVICE_ENABLED: ${GROUP_SERVICE_ENABLED:-true}
     depends_on:
       expense-db:
         condition: service_healthy
 
-  # ---------- Balance Service (Liljana) ----------
+  # Balance Service
   balance-db:
     image: postgres:17-alpine
     environment:
