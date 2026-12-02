@@ -7,9 +7,14 @@ from sqlalchemy.orm import Session
 from . import clients
 from .database import get_db
 from .models import Group, Member
+from .security import get_current_user
 from .schemas import ErrorResponse, GroupCreate, GroupOut, GroupUpdate, JoinRequest, MemberOut
 
-router = APIRouter(prefix="/groups", tags=["Skupine"])
+# vsi klici zahtevajo veljaven JWT žeton
+router = APIRouter(
+    prefix="/groups", tags=["Skupine"], dependencies=[Depends(get_current_user)],
+    responses={401: {"model": ErrorResponse, "description": "Manjka, neveljaven ali potekel žeton"}},
+)
 
 _404 = {404: {"model": ErrorResponse, "description": "Skupina ne obstaja"}}
 _503 = {503: {"model": ErrorResponse, "description": "Druga storitev ni dosegljiva"}}

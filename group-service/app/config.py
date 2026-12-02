@@ -27,3 +27,7 @@ USER_SERVICE_ENABLED = _bool("USER_SERVICE_ENABLED", True)
 LIST_SERVICE_URL = os.getenv("LIST_SERVICE_URL", "http://list-service:8005")
 # false = ob izbrisu skupine ne kliči List Service (dokler Jan ne doda DELETE /groups/{id}/lists)
 LIST_SERVICE_ENABLED = _bool("LIST_SERVICE_ENABLED", False)
+
+# skupna skrivnost za preverjanje JWT (enaka kot v User Service)
+JWT_SECRET = os.getenv("JWT_SECRET", "nakljucen-niz-za-skrivnost")
+JWT_ALGORITHM = "HS256"

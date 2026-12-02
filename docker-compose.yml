@@ -78,6 +78,7 @@ services:
       DB_NAME: groups
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
       USER_SERVICE_URL: http://user-service:8080
       LIST_SERVICE_URL: http://list-service:8005
       LIST_SERVICE_ENABLED: ${LIST_SERVICE_ENABLED:-true}
