@@ -28,6 +28,7 @@ users = APIRouter(prefix="/users", tags=["Uporabniki"])
 auth = APIRouter(prefix="/auth", tags=["Prijava"])
 
 _404 = {404: {"model": ErrorResponse, "description": "Uporabnik ne obstaja"}}
+_401 = {401: {"model": ErrorResponse, "description": "Manjka, neveljaven ali preklican žeton"}}
 _AUTH = {401: {"model": ErrorResponse, "description": "Manjka ali neveljaven žeton"},
          403: {"model": ErrorResponse, "description": "Ni lasten račun"}}
 
@@ -48,17 +49,18 @@ def _email_taken(db: Session, email: str, exclude_id: int | None = None) -> bool
 
 # ---------------- GET ----------------
 
-@users.get("/{user_id}", response_model=UserOut, responses=_404,
+@users.get("/{user_id}", response_model=UserOut, responses={**_404, **_401},
            summary="Profil uporabnika (kliče ga Group Service za preverjanje uporabnika)")
-def get_user(user_id: int, db: Session = Depends(get_db)):
+def get_user(user_id: int, db: Session = Depends(get_db), _: dict = Depends(get_token_payload)):
     return _get_user_or_404(db, user_id)
 
 
-@users.get("", response_model=list[UserOut], summary="Iskanje uporabnikov po e-pošti (za povabila)")
+@users.get("", response_model=list[UserOut], responses=_401, summary="Iskanje uporabnikov po e-pošti (za povabila)")
 def search_users(
     email: str | None = Query(default=None, description="Točen e-naslov; brez parametra vrne vse"),
     limit: int = Query(default=50, ge=1, le=200),
     db: Session = Depends(get_db),
+    _: dict = Depends(get_token_payload),
 ):
     query = select(User).order_by(User.id).limit(limit)
     if email:
@@ -138,11 +140,11 @@ def delete_user(user_id: int, db: Session = Depends(get_db), payload: dict = Dep
     require_self(user_id, payload)
     user = _get_user_or_404(db, user_id)
     if config.BALANCE_SERVICE_ENABLED:
-        group_id = clients.find_unsettled_group(user_id)
+        group_id = clients.find_unsettled_group(user_id, payload["token"])
         if group_id is not None:
             raise HTTPException(status.HTTP_409_CONFLICT,
                                 f"Uporabnik ima neporavnane dolgove v skupini {group_id}")
-    clients.leave_all_groups(user_id)
+    clients.leave_all_groups(user_id, payload["token"])
     db.delete(user)
     _revoke(db, payload)
     db.commit()
