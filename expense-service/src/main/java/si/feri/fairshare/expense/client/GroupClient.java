@@ -9,6 +9,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import si.feri.fairshare.expense.exception.ApiException;
+import si.feri.fairshare.expense.security.TokenForwardingInterceptor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.Optional;
 /**
  * Odjemalec za Group Service (Simeon).
  * Kliče GET /groups/{id}/members, da preveri, ali so plačnik in udeleženci člani skupine.
+ * Pri vsakem klicu posreduje JWT žeton trenutnega uporabnika (Group Service ga zahteva).
  */
 @Component
 public class GroupClient {
@@ -30,7 +32,11 @@ public class GroupClient {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);   // ms - da ne čakamo predolgo, če storitev ne deluje
         factory.setReadTimeout(3000);
-        this.restClient = builder.baseUrl(baseUrl).requestFactory(factory).build();
+        this.restClient = builder
+                .baseUrl(baseUrl)
+                .requestFactory(factory)
+                .requestInterceptor(new TokenForwardingInterceptor())   // doda "Authorization: Bearer <žeton>"
+                .build();
         this.enabled = enabled;
     }
 
@@ -50,6 +56,12 @@ public class GroupClient {
             return Optional.of(parseMembers(body));
         } catch (HttpClientErrorException.NotFound ex) {
             throw ApiException.notFound("Skupina " + groupId + " ne obstaja");
+        } catch (HttpClientErrorException.Unauthorized ex) {
+            // žeton je potekel ali je neveljaven -> 401 naprej, da frontend pokaže toast
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Seja je potekla, prijavi se znova");
+        } catch (HttpClientErrorException.Forbidden ex) {
+            // uporabnik ni član skupine
+            throw new ApiException(HttpStatus.FORBIDDEN, "Nisi član te skupine");
         } catch (RestClientException ex) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
                     "Group Service ni dosegljiv: " + ex.getMessage());

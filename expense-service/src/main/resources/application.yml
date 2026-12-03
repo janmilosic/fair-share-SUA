@@ -34,3 +34,6 @@ services:
     url: ${GROUP_SERVICE_URL:http://group-service:8080}
     # false = ne kliči Group Service (dokler še ni narejen); takrat moraš podati "participants"
     enabled: ${GROUP_SERVICE_ENABLED:false}
+# JWT – skupna skrivnost z User Service (iz .env)
+jwt:
+  secret: ${JWT_SECRET}
