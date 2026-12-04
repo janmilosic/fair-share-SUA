@@ -111,6 +111,7 @@ services:
       DB_NAME: expenses
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
       GROUP_SERVICE_URL: http://group-service:8080
       GROUP_SERVICE_ENABLED: ${GROUP_SERVICE_ENABLED:-true}
     depends_on:
@@ -140,6 +141,7 @@ services:
       DB_NAME: balances
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
       EXPENSE_SERVICE_URL: http://expense-service:8080
       GROUP_SERVICE_URL: http://group-service:8080
       GROUP_SERVICE_ENABLED: ${GROUP_SERVICE_ENABLED:-true}
