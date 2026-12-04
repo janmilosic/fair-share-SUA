@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { api } from '../api';
@@ -12,7 +12,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const onSubmit = async (e: FormEvent) => {
+  const onSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     try {
@@ -21,7 +21,7 @@ export default function RegisterPage() {
       toast.success(`Dobrodošli, ${name}!`);
       navigate('/');
     } catch {
-      // napako je že prikazal toast
+      
     } finally {
       setLoading(false);
     }

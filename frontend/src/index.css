@@ -81,3 +81,13 @@ button:disabled { opacity: .6; cursor: default; }
 button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 button.secondary:hover { background: var(--surface-2); }
 button.icon { padding: 8px 10px; line-height: 1; }
+
+.muted { color: var(--muted); }
+.panel { margin-bottom: 24px; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; }
+.tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.back { display: inline-block; margin-bottom: 12px; font-size: 14px; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--accent); }
+.invite { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 14px; }
+.invite code { font-size: 16px; font-weight: 700; letter-spacing: 2px; color: var(--accent); }
