@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
 import { CreateItemDto, MarkBoughtDto } from './items.dto';
 import { ItemsService } from './items.service';
+import { CurrentUser, type AuthUser } from '../auth';
 
 @Controller()
 export class ItemsController {
@@ -12,13 +13,21 @@ export class ItemsController {
   }
 
   @Post('lists/:listId/items')
-  create(@Param('listId') listId: string, @Body() dto: CreateItemDto) {
-    return this.itemsService.create(listId, dto);
+  create(
+    @Param('listId') listId: string,
+    @Body() dto: CreateItemDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.itemsService.create(listId, dto, user);
   }
 
   @Put('items/:id/bought')
-  markBought(@Param('id') id: string, @Body() dto: MarkBoughtDto) {
-    return this.itemsService.markBought(id, dto);
+  markBought(
+    @Param('id') id: string,
+    @Body() dto: MarkBoughtDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.itemsService.markBought(id, dto, user);
   }
 
   @Put('items/:id/done')

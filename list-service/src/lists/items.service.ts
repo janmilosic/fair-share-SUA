@@ -6,10 +6,11 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
-import { CreateItemDto, MarkBoughtDto } from './items.dto';
-import { Item } from './item.schema';
-import { List } from './list.schema';
+import type { AuthUser } from '../auth';
 import { ExternalService } from './external.service';
+import { Item } from './item.schema';
+import { CreateItemDto, MarkBoughtDto } from './items.dto';
+import { List } from './list.schema';
 
 @Injectable()
 export class ItemsService {
@@ -38,10 +39,10 @@ export class ItemsService {
     return this.itemModel.find({ listId }).lean();
   }
 
-  async create(listId: string, dto: CreateItemDto) {
+  async create(listId: string, dto: CreateItemDto, user: AuthUser) {
     const list = await this.getList(listId);
     if (dto.assignedTo) {
-      const memberIds = await this.external.getGroupMemberIds(list.groupId);
+      const memberIds = await this.external.getGroupMemberIds(list.groupId, user.token);
       if (!memberIds.includes(dto.assignedTo)) {
         throw new BadRequestException('Oseba ni član skupine');
       }
@@ -49,7 +50,7 @@ export class ItemsService {
     return this.itemModel.create({ ...dto, listId });
   }
 
-  async markBought(id: string, dto: MarkBoughtDto) {
+  async markBought(id: string, dto: MarkBoughtDto, user: AuthUser) {
     const item = await this.getItem(id);
     const list = await this.getList(item.listId);
     if (list.type !== 'shopping') {
@@ -57,12 +58,15 @@ export class ItemsService {
     }
     if (item.bought) throw new ConflictException('Izdelek je že kupljen');
 
-    item.expenseId = await this.external.createExpense({
-      groupId: list.groupId,
-      description: item.title,
-      amount: dto.amount,
-      paidBy: dto.paidBy,
-    });
+    item.expenseId = await this.external.createExpense(
+      {
+        groupId: list.groupId,
+        description: item.title,
+        amount: dto.amount,
+        paidBy: dto.paidBy,
+      },
+      user.token,
+    );
     item.bought = true;
     return item.save();
   }
