@@ -1,111 +1,83 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+/* ---------- Barve ---------- */
+:root,
+[data-theme='light'] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #F7F7F9;
+  --border: #E8E6EC;
+  --text: #1F1B24;
+  --muted: #6E6878;
+  --accent: #7E66AC;
+  --accent-hover: #6A5396;
+  --accent-soft: #EFE9F8;
+  --accent-text: #FFFFFF;
+  --focus: #D8C9F0;
+  --shadow: 0 1px 3px rgba(20, 16, 26, .06), 0 4px 16px rgba(20, 16, 26, .04);
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+[data-theme='dark'] {
+  --bg: #121016;
+  --surface: #1B1820;
+  --surface-2: #232029;
+  --border: #2E2A35;
+  --text: #ECE9F1;
+  --muted: #A39CAD;
+  --accent: #A58FD0;
+  --accent-hover: #B9A6DE;
+  --accent-soft: rgba(165, 143, 208, .16);
+  --accent-text: #15121A;
+  --focus: rgba(165, 143, 208, .35);
+  --shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  color-scheme: dark;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+/* ---------- Osnova ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); transition: background .2s, color .2s; }
+h1, h2, h3 { margin: 0; color: var(--text); }
+p { margin: 0; }
+a { color: var(--accent); }
 
-body {
-  margin: 0;
-}
+/* ---------- Navigacijska vrstica ---------- */
+.navbar { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--border); }
+.navbar-inner { padding: 12px 32px; display: flex; align-items: center; gap: 32px; }
+.navbar-logo img { height: 30px; display: block; }
+.navbar-links { display: flex; gap: 4px; flex: 1; }
+.navbar-links a { padding: 8px 14px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
+.navbar-links a:hover { color: var(--text); background: var(--surface-2); }
+.navbar-links a.active { color: var(--accent); background: var(--accent-soft); }
+.navbar-user { display: flex; align-items: center; gap: 12px; color: var(--muted); }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
+/* ---------- Vsebina strani ---------- */
+.page { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+.page .card { max-width: none; }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.page-header p { color: var(--muted); margin-top: 4px; }
+.actions { display: flex; gap: 8px; }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; box-shadow: var(--shadow); transition: border-color .15s; }
+.tile:hover { border-color: var(--accent); }
+.tile p { color: var(--muted); font-size: 14px; }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
+.empty { border: 1px dashed var(--border); border-radius: 12px; padding: 48px; text-align: center; color: var(--muted); }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
-}
+/* ---------- Prijava in registracija ---------- */
+.auth { display: flex; flex-direction: column; align-items: center; padding: 10vh 24px 48px; }
+.auth-logo { height: 44px; margin-bottom: 32px; }
+
+.card { width: 100%; max-width: 400px; padding: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+.card p { color: var(--muted); font-size: 14px; }
+
+/* ---------- Obrazci in gumbi ---------- */
+input, select { padding: 10px 12px; font-size: 15px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
+
+button { padding: 10px 16px; font-size: 15px; font-weight: 600; border: none; border-radius: 8px; background: var(--accent); color: var(--accent-text); cursor: pointer; }
+button:hover { background: var(--accent-hover); }
+button:disabled { opacity: .6; cursor: default; }
+button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+button.secondary:hover { background: var(--surface-2); }
+button.icon { padding: 8px 10px; line-height: 1; }

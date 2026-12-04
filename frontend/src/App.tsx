@@ -1,25 +1,29 @@
-import { toast } from 'sonner';
-import { api, setToken, clearToken } from './api';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './auth';
+import GroupsPage from './pages/GroupsPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import Layout from './components/Layout';
+
+function Protected({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return user ? children : <Navigate to="/login" replace />;
+}
 
 export default function App() {
-  const health = async () => {
-    const res = await api<{ status: string }>('/list/health');
-    toast.success(`List Service: ${res.status}`);
-  };
-
-  const notFound = () => api('/list/lists/abc/items').catch(() => {});
-
-  const badToken = () => {
-    setToken('to-ni-pravi-zeton');
-    api('/user/users/1', { method: 'PUT', body: { name: 'Test' } }).catch(() => {});
-  };
-
   return (
-    <div style={{ padding: 32, display: 'flex', gap: 12 }}>
-      <button onClick={health}>Health</button>
-      <button onClick={notFound}>404</button>
-      <button onClick={badToken}>Neveljaven žeton</button>
-      <button onClick={clearToken}>Pobriši žeton</button>
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route element={<Protected><Layout /></Protected>}>
+            <Route path="/" element={<GroupsPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
