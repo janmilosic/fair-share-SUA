@@ -5,6 +5,14 @@ import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
+  try {
+    process.loadEnvFile('../.env');
+  } catch {
+    // poda docker-compose
+  }
+
+  if (!process.env.JWT_SECRET) throw new Error('Manjka JWT_SECRET');
+
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
@@ -13,6 +21,7 @@ async function bootstrap() {
     .setDescription('Nakupovalni seznami in seznami opravil')
     .setVersion('1.0')
     .addBearerAuth()
+    .addSecurityRequirements('bearer')
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);

@@ -57,6 +57,7 @@ def get_token_payload(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Neveljaven žeton")
     if db.get(RevokedToken, payload.get("jti")) is not None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Žeton je bil preklican (odjava)")
+    payload["token"] = credentials.credentials  # surov žeton za posredovanje drugim storitvam
     return payload
 
 

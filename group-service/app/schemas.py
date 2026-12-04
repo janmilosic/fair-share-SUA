@@ -10,10 +10,11 @@ class Schema(BaseModel):
 
 
 class GroupCreate(Schema):
+    """Lastnik skupine je prijavljeni uporabnik (iz JWT žetona)."""
+
     name: str = Field(min_length=1, max_length=100, examples=["Stanovanje"])
     type: str = Field(default="drugo", min_length=1, max_length=30,
                       description="npr. stanovanje, potovanje, zabava, drugo", examples=["stanovanje"])
-    owner_id: int = Field(description="ID uporabnika, ki ustvari skupino (postane lastnik in prvi član)")
 
 
 class GroupUpdate(Schema):
@@ -22,8 +23,9 @@ class GroupUpdate(Schema):
 
 
 class JoinRequest(Schema):
+    """Pridruži se prijavljeni uporabnik (iz JWT žetona)."""
+
     invite_code: str = Field(min_length=1, max_length=12, examples=["K7M2QX9A"])
-    user_id: int
 
 
 class GroupOut(Schema):
