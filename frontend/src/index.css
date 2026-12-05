@@ -13,6 +13,8 @@
   --accent-text: #FFFFFF;
   --focus: #D8C9F0;
   --shadow: 0 1px 3px rgba(20, 16, 26, .06), 0 4px 16px rgba(20, 16, 26, .04);
+  --positive: #2F855A;
+  --negative: #C53030;
   color-scheme: light;
 }
 
@@ -29,6 +31,8 @@
   --accent-text: #15121A;
   --focus: rgba(165, 143, 208, .35);
   --shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  --positive: #68D391;
+  --negative: #FC8181;
   color-scheme: dark;
 }
 
@@ -117,3 +121,16 @@ button.icon { padding: 8px 10px; line-height: 1; }
 .item-actions button { padding: 6px 10px; font-size: 14px; }
 .amount { width: 100px; }
 .badge.done { background: var(--surface-2); color: var(--muted); }
+
+.positive { color: var(--positive); font-weight: 600; }
+.negative { color: var(--negative); font-weight: 600; }
+.stack-lg { display: flex; flex-direction: column; gap: 16px; }
+.split-even { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.full { grid-column: 1 / -1; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.table th { text-align: left; font-size: 13px; font-weight: 600; color: var(--muted); padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border); }
+.table td { padding: 12px 8px 12px 0; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tr:last-child td { border-bottom: none; }
+.num { text-align: right; white-space: nowrap; }
+.sub { font-size: 13px; color: var(--muted); margin-top: 2px; }

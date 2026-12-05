@@ -39,3 +39,37 @@ export type Item = {
   assignedTo: string | null;
   expenseId: string | null;
 };
+
+export type Expense = {
+  id: number;
+  groupId: string;
+  paidBy: string;
+  amount: number;
+  description: string;
+  splitType: string;
+  shares: { userId: string; amount: number }[];
+  createdAt: string;
+};
+
+export type Transfer = { fromUser: string; toUser: string; amount: number };
+
+export type Balance = {
+  groupId: string;
+  balances: { userId: string; balance: number }[];
+  transfers: Transfer[];
+};
+
+export type Settlement = {
+  id: number;
+  groupId: string;
+  fromUser: string;
+  toUser: string;
+  amount: number;
+  confirmed: boolean;
+  createdAt: string;
+};
+
+
+export const eur = (n: number) => new Intl.NumberFormat('sl-SI', { style: 'currency', currency: 'EUR' }).format(Number(n));
+
+export const dateLabel = (iso: string) => new Date(iso).toLocaleDateString('sl-SI');

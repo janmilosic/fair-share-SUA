@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 import { api } from '../api';
 import ListsSection from '../components/ListsSection';
 import { membersLabel, typeLabel, type Group, type Member } from '../types';
+import BalancesSection from '../components/BalancesSection';
+import ExpensesSection from '../components/ExpensesSection';
 
 type Tab = 'lists' | 'expenses' | 'balances';
 
@@ -66,7 +68,8 @@ export default function GroupPage() {
       </div>
 
       {tab === 'lists' && <ListsSection groupId={group.id} members={members} />}
-      {tab !== 'lists' && <div className="empty"></div>}
+      {tab === 'expenses' && <ExpensesSection groupId={String(group.id)} members={members} />}
+      {tab === 'balances' && <BalancesSection groupId={String(group.id)} members={members} />}
     </>
   );
 }
