@@ -20,3 +20,22 @@ export const typeLabel = (type: string) =>
 
 export const membersLabel = (n: number) =>
   `${n} ${n === 1 ? 'član' : n === 2 ? 'člana' : n <= 4 ? 'člani' : 'članov'}`;
+
+export type Member = { userId: string; role: string; name: string };
+
+export type ShoppingList = {
+  _id: string;
+  groupId: string;
+  name: string;
+  type: 'shopping' | 'tasks';
+};
+
+export type Item = {
+  _id: string;
+  listId: string;
+  title: string;
+  bought: boolean;
+  done: boolean;
+  assignedTo: string | null;
+  expenseId: string | null;
+};
