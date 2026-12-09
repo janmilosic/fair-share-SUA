@@ -152,7 +152,24 @@ services:
       expense-service:
         condition: service_started
 
+  # ---------- RabbitMQ (sporočilni posrednik za loge) ----------
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # upravljalna konzola: http://localhost:15672
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 10
+
 volumes:
+  rabbitmq-data:
   list-db-data:
   user-db-data:
   group-db-data:
