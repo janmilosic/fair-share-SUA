@@ -8,7 +8,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from . import clients
+from . import clients, logs
 from .database import Base, engine, get_db
 from .routes import auth, users
 
@@ -16,7 +16,9 @@ from .routes import auth, users
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)  # tabele se ustvarijo ob zagonu
+    await logs.publisher.start()  # deklarira exchange, queue in binding
     yield
+    await logs.publisher.close()
     clients.http.close()
     engine.dispose()
 
@@ -27,6 +29,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+logs.setup(app, "user-service")
 app.include_router(users)
 app.include_router(auth)
 
