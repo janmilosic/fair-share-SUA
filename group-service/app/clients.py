@@ -7,8 +7,10 @@ import httpx
 from fastapi import HTTPException, status
 
 from . import config
+from .logs import add_correlation_header
 
-http = httpx.Client(timeout=httpx.Timeout(3.0, connect=2.0))
+http = httpx.Client(timeout=httpx.Timeout(3.0, connect=2.0),
+                    event_hooks={"request": [add_correlation_header]})
 
 
 def _auth(token: str) -> dict:

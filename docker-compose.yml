@@ -78,6 +78,7 @@ services:
     ports:
       - "8002:8080"
     environment:
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
       DB_HOST: group-db
       DB_NAME: groups
       DB_USER: ${DB_USER}
@@ -87,6 +88,8 @@ services:
       LIST_SERVICE_URL: http://list-service:8005
       LIST_SERVICE_ENABLED: ${LIST_SERVICE_ENABLED:-true}
     depends_on:
+      rabbitmq:
+        condition: service_healthy
       group-db:
         condition: service_healthy
       user-service:
