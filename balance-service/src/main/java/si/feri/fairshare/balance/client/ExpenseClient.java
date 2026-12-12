@@ -9,6 +9,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import si.feri.fairshare.balance.dto.BalanceDtos.ExpenseDto;
 import si.feri.fairshare.balance.exception.ApiException;
+import si.feri.fairshare.balance.logging.CorrelationIdInterceptor;
 import si.feri.fairshare.balance.security.TokenForwardingInterceptor;
 
 import java.util.Arrays;
@@ -32,6 +33,7 @@ public class ExpenseClient {
                 .baseUrl(baseUrl)
                 .requestFactory(factory)
                 .requestInterceptor(new TokenForwardingInterceptor())   // doda "Authorization: Bearer <žeton>"
+                .requestInterceptor(new CorrelationIdInterceptor())     // doda "X-Correlation-ID"
                 .build();
     }
 

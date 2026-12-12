@@ -114,6 +114,7 @@ services:
     ports:
       - "8083:8080"
     environment:
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
       DB_HOST: expense-db
       DB_NAME: expenses
       DB_USER: ${DB_USER}
@@ -122,6 +123,8 @@ services:
       GROUP_SERVICE_URL: http://group-service:8080
       GROUP_SERVICE_ENABLED: ${GROUP_SERVICE_ENABLED:-true}
     depends_on:
+      rabbitmq:
+        condition: service_healthy
       expense-db:
         condition: service_healthy
 
@@ -144,6 +147,7 @@ services:
     ports:
       - "8084:8080"
     environment:
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
       DB_HOST: balance-db
       DB_NAME: balances
       DB_USER: ${DB_USER}
@@ -153,6 +157,8 @@ services:
       GROUP_SERVICE_URL: http://group-service:8080
       GROUP_SERVICE_ENABLED: ${GROUP_SERVICE_ENABLED:-true}
     depends_on:
+      rabbitmq:
+        condition: service_healthy
       balance-db:
         condition: service_healthy
       expense-service:

@@ -9,6 +9,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import si.feri.fairshare.expense.exception.ApiException;
+import si.feri.fairshare.expense.logging.CorrelationIdInterceptor;
 import si.feri.fairshare.expense.security.TokenForwardingInterceptor;
 
 import java.util.ArrayList;
@@ -36,6 +37,7 @@ public class GroupClient {
                 .baseUrl(baseUrl)
                 .requestFactory(factory)
                 .requestInterceptor(new TokenForwardingInterceptor())   // doda "Authorization: Bearer <žeton>"
+                .requestInterceptor(new CorrelationIdInterceptor())     // doda "X-Correlation-ID"
                 .build();
         this.enabled = enabled;
     }

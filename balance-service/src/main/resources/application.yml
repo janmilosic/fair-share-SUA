@@ -12,6 +12,10 @@ spring:
       # majhen bazen povezav -> manj porabe virov
       maximum-pool-size: 5
       minimum-idle: 1
+  # RabbitMQ za loge (glej LOGGING.md); RABBITMQ_URL nastavi docker-compose
+  rabbitmq:
+    addresses: ${RABBITMQ_URL:amqp://fairshare:fairshare_dev@localhost:5672}
+    connection-timeout: 3s   # če RabbitMQ ne teče, ne čakamo predolgo
   jpa:
     hibernate:
       ddl-auto: update        # tabele se ustvarijo samodejno
