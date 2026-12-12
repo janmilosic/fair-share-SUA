@@ -47,3 +47,23 @@ Primer: A dolguje B 10 €, B dolguje C 10 € → A plača C 10 € (1 nakazilo
 - **Kliče Expense Service:** `GET /expenses?groupId=` (stroški skupine) in `GET /expenses/groups?userId=` (skupine uporabnika).
 - **Kliče Group Service:** `GET /groups/{id}/members` – pri `GET /balances/{groupId}` pokaže tudi člane brez stroškov.
 - **Kliče ga User Service:** `GET /balances/users/{userId}` – pred izbrisom računa preveri `hasDebts`.
+
+## Logiranje (naloga 4)
+
+Pravila so v [LOGGING.md](../LOGGING.md). Koda je v paketu `logging`:
+
+| Razred | Naloga |
+|---|---|
+| `CorrelationLoggingFilter` | vzame `X-Correlation-ID` ali ustvari nov UUID, ga da v MDC in v odgovor, po zahtevku zapiše en log |
+| `CorrelationIdInterceptor` | pri klicih drugih storitev (RestClient) doda `X-Correlation-ID` |
+| `LogPublisher` | izpiše vrstico v konzolo in pošlje JSON v RabbitMQ (persistent, v ozadju); če RabbitMQ ne dela, samo konzola |
+| `RabbitLogConfig` | deklarira exchange `fairshare-logs`, queue `fairshare-logs-queue` in binding `logs` |
+
+Preizkus:
+
+```
+curl -i -H "Authorization: Bearer <žeton>" -H "X-Correlation-ID: test123" "http://localhost:8084/..."
+docker compose logs -f balance-service     # vrstica s "Correlation: test123"
+```
+
+Sporočila v vrsti: http://localhost:15672 → Queues → `fairshare-logs-queue` → Get messages.
