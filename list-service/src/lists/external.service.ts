@@ -6,6 +6,7 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { CORRELATION_HEADER, getCorrelationId } from '../logging/correlation';
 
 @Injectable()
 export class ExternalService {
@@ -13,11 +14,16 @@ export class ExternalService {
   private readonly expenseUrl = process.env.EXPENSE_SERVICE_URL ?? 'http://localhost:8083';
 
   private async request(url: string, token: string, init: RequestInit = {}) {
+    const correlationId = getCorrelationId();
     let res: Response;
     try {
       res = await fetch(url, {
         ...init,
-        headers: { ...init.headers, Authorization: `Bearer ${token}` },
+        headers: {
+          ...init.headers,
+          Authorization: `Bearer ${token}`,
+          ...(correlationId && { [CORRELATION_HEADER]: correlationId }),
+        },
         signal: AbortSignal.timeout(3000),
       });
     } catch {

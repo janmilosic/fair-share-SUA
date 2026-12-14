@@ -3,6 +3,8 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { writeFileSync } from 'fs';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import { LogPublisher } from './logging/log-publisher.service';
+import { requestLogging } from './logging/request-logging.middleware';
 
 async function bootstrap() {
   try {
@@ -14,6 +16,7 @@ async function bootstrap() {
   if (!process.env.JWT_SECRET) throw new Error('Manjka JWT_SECRET');
 
   const app = await NestFactory.create(AppModule);
+  app.use(requestLogging(app.get(LogPublisher)));
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
   const config = new DocumentBuilder()

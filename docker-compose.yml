@@ -21,10 +21,13 @@ services:
       GROUP_SERVICE_URL: http://group-service:8080
       EXPENSE_SERVICE_URL: http://expense-service:8080
       JWT_SECRET: ${JWT_SECRET}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
     depends_on:
       list-db:
         condition: service_healthy
-
+      rabbitmq:
+        condition: service_healthy
+        
   # User Service
   user-db:
     image: postgres:17-alpine
